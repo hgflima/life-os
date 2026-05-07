@@ -1,0 +1,92 @@
+# life-os OSS — .gitignore
+# SPEC §7 NEVER: dados pessoais, plans, memories, workspace.
+# SPEC §6: audit-personal-data.sh é o release gate; este ignore é a primeira linha de defesa.
+#
+# Convenção: para "ignore tudo dentro de X exceto README.md / .gitkeep / subdirs",
+# precisamos re-incluir cada nível de subdir antes de re-incluir o arquivo final
+# (Git não permite re-incluir arquivos cujo diretório-pai foi excluído).
+
+# ─── User-populated data (gitignored; populated pelo /life-os:setup a partir de examples/) ───
+00-index/*
+!00-index/.gitkeep
+
+# ─── Inbox: 100% efêmero ───
+01-inbox/*
+!01-inbox/.gitkeep
+
+# ─── Cadence: daily/weekly outputs (estrutura preservada via .gitkeep) ───
+02-cadence/daily/notes/*
+!02-cadence/daily/notes/.gitkeep
+02-cadence/daily/briefs/*
+!02-cadence/daily/briefs/.gitkeep
+02-cadence/daily/tasks/cards/*
+!02-cadence/daily/tasks/cards/.gitkeep
+02-cadence/daily/tasks/Daily Tasks.md
+02-cadence/weekly/reviews/*
+!02-cadence/weekly/reviews/.gitkeep
+02-cadence/weekly/checkins/*
+!02-cadence/weekly/checkins/.gitkeep
+
+# ─── Knowledge: areas/resources são per-user; mocs/people têm READMEs versionados ───
+03-knowledge/areas/**
+!03-knowledge/areas/
+!03-knowledge/areas/.gitkeep
+03-knowledge/resources/**
+!03-knowledge/resources/
+!03-knowledge/resources/.gitkeep
+03-knowledge/mocs/*
+!03-knowledge/mocs/README.md
+03-knowledge/people/*
+!03-knowledge/people/README.md
+
+# ─── Personal domain: 100% privado, mas preservar estrutura de subfolders ───
+04-personal/**
+!04-personal/
+!04-personal/README.md
+!04-personal/*/
+!04-personal/**/.gitkeep
+!04-personal/calendar/
+!04-personal/calendar/*/
+!04-personal/calendar/**/.gitkeep
+
+# ─── Professional: estrutura + READMEs versionados; conteúdo gitignored ───
+05-professional/**
+!05-professional/
+!05-professional/README.md
+!05-professional/**/.gitkeep
+
+# ─── 07-bin: reservado, vazio ───
+07-bin/*
+!07-bin/.gitkeep
+
+# ─── Capture artifacts (binários) ───
+raw/
+graphify-out/
+
+# ─── Python ───
+venv/
+__pycache__/
+*.pyc
+*.pyo
+
+# ─── Claude Code: state local, plans, memories, settings privadas ───
+.claude/memories/
+.claude/heal/index.json
+.claude/heal/skills/*.json
+.claude/plans/
+.claude/worktrees/
+.claude/settings.local.json
+
+# ─── Obsidian: workspace é per-user/per-machine ───
+.obsidian/workspace.json
+.obsidian/workspace.json.bak
+
+# ─── Tooling local ───
+.serena/
+
+# ─── OS junk ───
+.DS_Store
+Thumbs.db
+
+# ─── Specs/plans locais (não vão pro OSS) ───
+.harn/
