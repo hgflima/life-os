@@ -156,6 +156,12 @@ Capturas de tela em [`docs/screenshots/`](docs/screenshots/):
   transcrição são **opcionais** — o resto do sistema funciona sem elas.
 - **Os plugins do Obsidian não apareceram.** Abra o vault no Obsidian e habilite os plugins da
   comunidade (Dataview, Full Calendar, Kanban, Templater, Excalidraw) nas configurações.
+- **WSL2 — limitações conhecidas (best-effort).** O Life-OS roda em WSL2 (Ubuntu sobre o kernel
+  Linux do Windows), mas o smoke test oficial do v0.1 foi validado em macOS Apple Silicon e Linux
+  x86_64 (Ubuntu 22.04) — o WSL2 é best-effort, ainda sem smoke automatizado. Caveats: clone o
+  repositório **dentro** do filesystem do WSL (ex: `~/life-os`), nunca em `/mnt/c/...` (I/O lento,
+  permissões e quebras de linha CRLF causam problemas); a transcrição cai em CPU
+  (`openai-whisper`). Encontrou um problema no WSL2? Abra uma issue.
 
 ## Contribuindo
 

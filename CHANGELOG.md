@@ -7,8 +7,13 @@ O formato segue [Keep a Changelog](https://keepachangelog.com/pt-BR/1.0.0/) e o 
 
 ## [Unreleased]
 
-Extração inicial open source do vault privado para `0.0.1`. Pendente: smoke test em VM
-(Apple Silicon + Ubuntu 22.04) antes da primeira tag.
+## [0.0.1] - 2026-05-27
+
+Extração inicial open source do vault privado. Release de pré-lançamento (`0.0.x`).
+
+Smoke test (`scripts/smoke.sh`) verde em duas plataformas Tier 1: macOS Apple Silicon (arm64)
+e Linux x86_64 (Ubuntu 22.04, via container) — 15/15 etapas PASS, exit 0 em ambas. WSL2 é
+best-effort e ainda não foi smoke-testado nesta release (veja Troubleshooting no README).
 
 ### Added
 
@@ -32,4 +37,5 @@ Extração inicial open source do vault privado para `0.0.1`. Pendente: smoke te
 - Integração com Google Calendar nos commands de calendário (apenas Full Calendar local).
 - Todos os dados pessoais, paths absolutos e credenciais do vault privado de origem.
 
-[Unreleased]: https://github.com/hgflima/life-os/commits/main
+[Unreleased]: https://github.com/hgflima/life-os/compare/v0.0.1...HEAD
+[0.0.1]: https://github.com/hgflima/life-os/releases/tag/v0.0.1
