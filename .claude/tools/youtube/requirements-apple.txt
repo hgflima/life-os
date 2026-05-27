@@ -1,0 +1,13 @@
+# YouTube audio transcription — Apple Silicon backend (mlx-whisper, Metal GPU).
+#
+# Install AFTER the repo-root requirements.txt:
+#   pip install -r requirements.txt
+#   pip install -r .claude/tools/youtube/requirements-apple.txt
+#
+# Apple Silicon (arm64 macOS) only. On Linux / Intel macOS / WSL2 use
+# requirements-cpu.txt instead.
+
+-r ../../../requirements.txt
+
+mlx>=0.22.0
+mlx-whisper>=0.4.0

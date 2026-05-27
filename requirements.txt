@@ -1,0 +1,37 @@
+# Base Python dependencies — life-os tooling
+#
+# Install once into a shared venv at .claude/tools/shared/venv:
+#   python3 -m venv .claude/tools/shared/venv
+#   source .claude/tools/shared/venv/bin/activate   # macOS / Linux
+#   pip install -r requirements.txt
+#
+# Audio transcription (Whisper) is split per platform — install the ONE that
+# matches your machine AFTER this file:
+#   Apple Silicon → pip install -r .claude/tools/youtube/requirements-apple.txt
+#   CPU / CUDA     → pip install -r .claude/tools/youtube/requirements-cpu.txt
+
+# === HTTP & utilities ===
+requests>=2.31.0
+python-dateutil>=2.8.2
+pyyaml>=6.0          # scripts/migrate-knowledge-status.py frontmatter parsing
+
+# === YouTube captions & metadata (.claude/tools/youtube/transcribe.py) ===
+markitdown>=0.0.1a1
+yt-dlp>=2024.11.18
+
+# === Web article fetching (.claude/tools/web/fetch_article.py) ===
+readability-lxml>=0.8.1
+lxml>=5.0.0
+lxml_html_clean>=0.4.1
+
+# === PDF extraction (capture PDF flow) ===
+pymupdf>=1.24.0
+
+# === Instagram public posts/carousels (capture-instagram rule) ===
+instaloader>=4.13.0
+
+# === Optional extras (uncomment if you use them) ===
+# Tier 2 article fallback: headless browser
+# playwright>=1.40.0           # then run: playwright install chromium
+# Tier 3 transcription fallback: OpenAI Whisper cloud API (needs OPENAI_API_KEY)
+# openai>=1.0.0

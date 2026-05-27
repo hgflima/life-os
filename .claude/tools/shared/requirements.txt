@@ -1,0 +1,15 @@
+# Shared venv for life-os Python tools (youtube/, web/).
+#
+# The dependency list now lives in the repo-root requirements.txt. This file is
+# kept so the documented shared-venv path stays valid and installs the base set:
+#
+#   python3 -m venv .claude/tools/shared/venv
+#   source .claude/tools/shared/venv/bin/activate
+#   pip install -r .claude/tools/shared/requirements.txt
+#
+# Audio transcription (Whisper) is split per platform — install the ONE that
+# matches your machine afterwards:
+#   .claude/tools/youtube/requirements-apple.txt   (Apple Silicon, mlx-whisper)
+#   .claude/tools/youtube/requirements-cpu.txt     (CPU/CUDA, openai-whisper)
+
+-r ../../../requirements.txt

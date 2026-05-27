@@ -1,0 +1,15 @@
+# YouTube audio transcription — CPU/CUDA backend (openai-whisper).
+#
+# Install AFTER the repo-root requirements.txt:
+#   pip install -r requirements.txt
+#   pip install -r .claude/tools/youtube/requirements-cpu.txt
+#
+# For Linux, Intel macOS, and WSL2. Uses CUDA automatically if a compatible
+# torch build + GPU are present; otherwise runs on CPU. Requires system ffmpeg
+# (brew install ffmpeg / sudo apt install ffmpeg).
+#
+# On Apple Silicon prefer requirements-apple.txt (mlx-whisper, Metal GPU).
+
+-r ../../../requirements.txt
+
+openai-whisper>=20231117
