@@ -1,0 +1,105 @@
+#!/usr/bin/env bash
+#
+# audit-personal-data.sh
+#
+# HARD INVARIANT — release gate (SPEC §3, §6, §7).
+#
+# Varre TODOS os arquivos versionados (git ls-files, exclui untracked e .git/)
+# em busca de dados pessoais que jamais podem vazar pro repo OSS:
+#
+#   - Refs nominais (case-sensitive): Liber, RV, Quito, Henrique, hgflima
+#   - Paths absolutos: /Users/henriquelima
+#   - Em .obsidian/plugins/*/data.json: emails e OAuth tokens
+#     (access_token, refresh_token, client_secret, id_token)
+#
+# Sai com 0 apenas se ZERO matches. Qualquer violação → exit 1 com a lista.
+# SEM override. O release exige exit 0. Roda silenciosamente (apto a CI/hook).
+#
+# Uso:
+#   bash scripts/audit-personal-data.sh
+#
+set -euo pipefail
+
+ROOT="$(cd "$(dirname "$0")/.." && pwd)"
+cd "$ROOT"
+
+# Padrões. Nominais case-sensitive pra evitar falso positivo em prose comum.
+NOMINAL='(Liber|RV|Quito|Henrique|hgflima)'
+ABSPATH='/Users/henriquelima'
+EMAIL='[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
+OAUTH='(access_token|refresh_token|client_secret|id_token)'
+
+PLUGIN_DATA_GLOB=':(glob).obsidian/plugins/*/data.json'
+
+# Este próprio arquivo contém os padrões literais (regex + comentários), então
+# se auto-detectaria. É a definição do gate, não um leak — sempre excluído.
+SELF_EXCLUDE=':(exclude)scripts/audit-personal-data.sh'
+
+# scan CASE PATTERN LABEL [git-pathspec...]
+#   CASE = cs (case-sensitive) | ci (case-insensitive)
+# Imprime, para cada match, uma linha "FILE:LINE: LABEL matched: <snippet>".
+# Robusto a filenames com espaço (null-delimited) e a lista vazia (não trava).
+scan() {
+  local case_mode="$1" pattern="$2" label="$3"
+  shift 3
+
+  local specs=()
+  if [ "$#" -gt 0 ]; then
+    specs=("$@")
+  else
+    specs=('.')
+  fi
+  specs+=("$SELF_EXCLUDE")
+
+  local files=() f raw
+  while IFS= read -r -d '' f; do
+    files+=("$f")
+  done < <(git ls-files -z -- "${specs[@]}")
+  [ ${#files[@]} -eq 0 ] && return 0
+
+  local gopts="-nHIE"
+  [ "$case_mode" = "ci" ] && gopts="-nHIEi"
+
+  raw="$(grep $gopts -- "$pattern" "${files[@]}" 2>/dev/null || true)"
+  [ -z "$raw" ] && return 0
+
+  printf '%s\n' "$raw" | while IFS= read -r line; do
+    [ -z "$line" ] && continue
+    local file rest lineno content snippet
+    file="${line%%:*}"
+    rest="${line#*:}"
+    lineno="${rest%%:*}"
+    content="${rest#*:}"
+    snippet="$(printf '%s' "$content" | sed 's/^[[:space:]]*//;s/[[:space:]]*$//' | cut -c1-100)"
+    printf '%s:%s: %s matched: %s\n' "$file" "$lineno" "$label" "$snippet"
+  done
+}
+
+violations=""
+
+# Cada $(...) descarta o newline final; o separador explícito evita que a
+# última linha de um scan cole na primeira do seguinte. Linhas vazias são
+# removidas com `sed` no fim.
+add() { violations="${violations}$1"$'\n'; }
+
+# Scan global — todos os arquivos versionados.
+add "$(scan cs "$NOMINAL" "nominal-ref")"
+add "$(scan cs "$ABSPATH" "absolute-path")"
+
+# Scan restrito — apenas data.json de plugins do Obsidian.
+add "$(scan ci "$EMAIL" "plugin-email" "$PLUGIN_DATA_GLOB")"
+add "$(scan ci "$OAUTH" "plugin-oauth" "$PLUGIN_DATA_GLOB")"
+
+# Remove linhas em branco (acumuladas pelos separadores) antes de decidir.
+violations="$(printf '%s' "$violations" | sed '/^[[:space:]]*$/d')"
+
+if [ -n "$violations" ]; then
+  echo "AUDIT FAILED — personal data detected in versioned files:" >&2
+  printf '%s\n' "$violations" >&2
+  echo >&2
+  echo "Release gate blocked. Scrub the matches above before committing/releasing." >&2
+  exit 1
+fi
+
+echo "AUDIT PASSED — no personal data detected in versioned files."
+exit 0

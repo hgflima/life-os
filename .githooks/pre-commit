@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+#
+# pre-commit — roda o audit de dados pessoais (HARD INVARIANT) antes de cada commit.
+#
+# Opt-in, maintainer-side. NÃO é instalado automaticamente no clone do user.
+# Ativar com:  git config core.hooksPath .githooks
+#
+# Bloqueia o commit (exit ≠ 0) se o audit detectar qualquer dado pessoal.
+# Ver .githooks/README.md.
+#
+set -euo pipefail
+
+ROOT="$(git rev-parse --show-toplevel)"
+exec "$ROOT/scripts/audit-personal-data.sh"
