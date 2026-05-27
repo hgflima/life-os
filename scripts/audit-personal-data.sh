@@ -24,7 +24,11 @@ ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
 # Padrões. Nominais case-sensitive pra evitar falso positivo em prose comum.
-NOMINAL='(Liber|RV|Quito|Henrique|hgflima)'
+# "RV" é word-bounded (\bRV\b): o token de 2 letras casaria como substring em
+# palavras maiúsculas comuns (OBSERVAÇÕES, SERVER, SERVIÇOS). A empresa "RV"
+# aparece sempre como palavra isolada (RV, "RV Digital", "família RV"), então o
+# boundary mantém o gate firme sem disparar em prose ALL-CAPS legítima.
+NOMINAL='(Liber|\bRV\b|Quito|Henrique|hgflima)'
 ABSPATH='/Users/henriquelima'
 EMAIL='[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
 OAUTH='(access_token|refresh_token|client_secret|id_token)'
