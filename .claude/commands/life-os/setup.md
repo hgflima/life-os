@@ -48,7 +48,7 @@ Esse modo existe para o smoke test do maintainer (`scripts/smoke.sh`). No uso no
 
 # MODO DRY-RUN (preview, não escreve nada)
 
-Cheque no início se `LIFE_OS_DRY_RUN` está setada (`[ -n "$LIFE_OS_DRY_RUN" ]`). Se estiver, rode o wizard inteiro em **modo preview**:
+Entre em **modo preview** se qualquer um for verdade: (a) a env var `LIFE_OS_DRY_RUN` está setada (`[ -n "$LIFE_OS_DRY_RUN" ]`), ou (b) o usuário pediu explicitamente um "dry-run"/"preview"/"só me mostra o que faria" ao invocar o comando. Nesse modo, rode o wizard inteiro sem mutar estado:
 
 - **Não escreva, crie, edite, copie, delete nem instale NADA.** Nenhum `cp`, `mkdir`, `touch`, `Write`, `Edit`, `rm`, `brew`/`apt`.
 - Para cada ação que **faria**, imprima uma linha prefixada com `[dry-run]` descrevendo a ação e o alvo. Exemplos:
