@@ -1,0 +1,91 @@
+/* ===========================
+   Flashcard-style Q&A Callouts
+   ===========================
+   Uso: coloque este arquivo em .obsidian/snippets/
+   e ative em Settings > Appearance > CSS Snippets
+   
+   Markdown:
+   > [!question]- Sua pergunta aqui?
+   > Sua resposta aqui.
+*/
+
+/* --- Container do callout --- */
+.callout[data-callout="question"] {
+  --callout-color: 30, 120, 255;
+  background: rgba(30, 120, 255, 0.04);
+  border: 1px solid rgba(30, 120, 255, 0.15);
+  border-radius: 12px;
+  padding: 0;
+  overflow: hidden;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: box-shadow 0.2s ease, border-color 0.2s ease;
+}
+
+.callout[data-callout="question"]:hover {
+  border-color: rgba(30, 120, 255, 0.3);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+/* --- Título / Pergunta --- */
+.callout[data-callout="question"] .callout-title {
+  background: rgba(30, 120, 255, 0.08);
+  padding: 14px 18px;
+  gap: 10px;
+  border-bottom: 1px solid rgba(30, 120, 255, 0.1);
+  font-weight: 600;
+  font-size: 0.95em;
+  cursor: pointer;
+}
+
+.callout[data-callout="question"] .callout-title .callout-title-inner {
+  color: rgb(80, 160, 255);
+}
+
+/* Ícone */
+.callout[data-callout="question"] .callout-icon .svg-icon {
+  color: rgb(80, 160, 255);
+}
+
+/* Seta de toggle */
+.callout[data-callout="question"] .callout-fold .svg-icon {
+  color: rgba(80, 160, 255, 0.6);
+  transition: transform 0.25s ease;
+}
+
+/* --- Conteúdo / Resposta --- */
+.callout[data-callout="question"] .callout-content {
+  padding: 16px 18px;
+  font-size: 0.9em;
+  line-height: 1.7;
+  color: var(--text-normal);
+  border-left: 3px solid rgba(30, 120, 255, 0.25);
+  margin: 10px 14px 14px 14px;
+  padding-left: 14px;
+  background: rgba(30, 120, 255, 0.02);
+  border-radius: 4px;
+}
+
+.callout[data-callout="question"] .callout-content p {
+  margin: 0;
+}
+
+/* --- Espaçamento entre flashcards --- */
+.callout[data-callout="question"] + .callout[data-callout="question"] {
+  margin-top: 8px;
+}
+
+/* ===========================
+   Tema escuro - ajustes
+   =========================== */
+.theme-dark .callout[data-callout="question"] {
+  background: rgba(30, 120, 255, 0.03);
+  border-color: rgba(80, 160, 255, 0.12);
+}
+
+.theme-dark .callout[data-callout="question"] .callout-title {
+  background: rgba(80, 160, 255, 0.06);
+}
+
+.theme-dark .callout[data-callout="question"] .callout-content {
+  background: rgba(80, 160, 255, 0.02);
+}

@@ -1,0 +1,20 @@
+.markdown-rendered mark {
+  background-color: #FFFF00 !important;
+  color: #1e1e2e !important;
+  padding: 2px 5px !important;
+  border-radius: 3px !important;
+}
+
+.cm-highlight {
+  background-color: #FFFF00 !important;
+  color: #1e1e2e !important;   
+  padding: 2px 5px !important;
+  border-radius: 3px !important;
+}
+
+.cm-s-obsidian .cm-highlight {
+  background-color: #FFFF00 !important;
+  color: #1e1e2e !important;   
+  padding: 2px 5px !important;
+  border-radius: 3px !important;
+}

@@ -39,6 +39,18 @@ PLUGIN_DATA_GLOB=':(glob).obsidian/plugins/*/data.json'
 # se auto-detectaria. É a definição do gate, não um leak — sempre excluído.
 SELF_EXCLUDE=':(exclude)scripts/audit-personal-data.sh'
 
+# Bundles compilados de plugins do Obsidian (main.js, styles.css). São
+# artefatos de terceiros, byte-idênticos em toda instalação do plugin —
+# nunca contêm dados do usuário (a config per-user vive em data.json). O
+# scan nominal/path global dispara falso positivo neles: o bundle do
+# Excalidraw embute "Liberation Sans" (casa "Liber") e blobs base64 com
+# "/RV/" (casa "\bRV\b"). Excluídos só dos scans GLOBAIS; data.json e
+# manifest.json continuam 100% escaneados (incl. email/OAuth restritos).
+VENDOR_BUNDLE_EXCLUDE=(
+  ':(exclude,glob).obsidian/plugins/*/main.js'
+  ':(exclude,glob).obsidian/plugins/*/styles.css'
+)
+
 # scan CASE PATTERN LABEL [git-pathspec...]
 #   CASE = cs (case-sensitive) | ci (case-insensitive)
 # Imprime, para cada match, uma linha "FILE:LINE: LABEL matched: <snippet>".
@@ -86,9 +98,9 @@ violations=""
 # removidas com `sed` no fim.
 add() { violations="${violations}$1"$'\n'; }
 
-# Scan global — todos os arquivos versionados.
-add "$(scan cs "$NOMINAL" "nominal-ref")"
-add "$(scan cs "$ABSPATH" "absolute-path")"
+# Scan global — todos os arquivos versionados, menos bundles vendados.
+add "$(scan cs "$NOMINAL" "nominal-ref" . "${VENDOR_BUNDLE_EXCLUDE[@]}")"
+add "$(scan cs "$ABSPATH" "absolute-path" . "${VENDOR_BUNDLE_EXCLUDE[@]}")"
 
 # Scan restrito — apenas data.json de plugins do Obsidian.
 add "$(scan ci "$EMAIL" "plugin-email" "$PLUGIN_DATA_GLOB")"

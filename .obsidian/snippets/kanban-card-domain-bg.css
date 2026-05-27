@@ -1,0 +1,31 @@
+/* Kanban card colors by domain code
+   Sincronizado com as cores do Full Calendar plugin.
+   Códigos curtos (co1/prs/co2) mantêm o card limpo e genérico.
+   A tag é necessária pro :has() funcionar, mas escondida visualmente.
+   Ajuste os códigos/cores para os domínios definidos no seu
+   02-cadence/daily/tasks/README.md. */
+
+/* Personal — Verde */
+.kanban-plugin__item-wrapper:has(a.tag[href="#prs"]) .kanban-plugin__item {
+  background-color: hsl(140, 70%, 95%);
+  border-left: 4px solid hsl(140, 70%, 55%);
+}
+
+/* Company 1 — Roxo */
+.kanban-plugin__item-wrapper:has(a.tag[href="#co1"]) .kanban-plugin__item {
+  background-color: hsl(258, 88%, 96%);
+  border-left: 4px solid hsl(258, 88%, 66%);
+}
+
+/* Company 2 — Azul */
+.kanban-plugin__item-wrapper:has(a.tag[href="#co2"]) .kanban-plugin__item {
+  background-color: hsl(200, 70%, 95%);
+  border-left: 4px solid hsl(200, 70%, 60%);
+}
+
+/* Esconde as tags de domínio visualmente — a cor já comunica o domínio */
+.kanban-plugin__item a.tag[href="#co1"],
+.kanban-plugin__item a.tag[href="#prs"],
+.kanban-plugin__item a.tag[href="#co2"] {
+  display: none;
+}

@@ -1,0 +1,62 @@
+{
+  "new-note-folder": "02-cadence/daily/tasks/cards",
+  "new-note-template": "06-system/templates/kanban-card-template.md",
+  "show-checkboxes": true,
+  "move-tags": true,
+  "move-dates": true,
+  "link-date-to-daily-note": true,
+  "show-relative-date": true,
+  "tag-colors": [
+    {
+      "tagKey": "#quick",
+      "color": "#ffffff",
+      "backgroundColor": "#eab308"
+    },
+    {
+      "tagKey": "#deep",
+      "color": "#ffffff",
+      "backgroundColor": "#1e3a8a"
+    },
+    {
+      "tagKey": "#do",
+      "color": "#ffffff",
+      "backgroundColor": "#dc2626"
+    },
+    {
+      "tagKey": "#schedule",
+      "color": "#ffffff",
+      "backgroundColor": "#0f766e"
+    },
+    {
+      "tagKey": "#delegate",
+      "color": "#ffffff",
+      "backgroundColor": "#ea580c"
+    },
+    {
+      "tagKey": "#fun",
+      "color": "#ffffff",
+      "backgroundColor": "#db2777"
+    },
+    {
+      "tagKey": "#admin",
+      "color": "#ffffff",
+      "backgroundColor": "#475569"
+    },
+    {
+      "tagKey": "#build",
+      "color": "#ffffff",
+      "backgroundColor": "#a16207"
+    },
+    {
+      "tagKey": "#social",
+      "color": "#ffffff",
+      "backgroundColor": "#d97706"
+    },
+    {
+      "tagKey": "#learn",
+      "color": "#ffffff",
+      "backgroundColor": "#0891b2"
+    }
+  ],
+  "date-picker-week-start": 1
+}
