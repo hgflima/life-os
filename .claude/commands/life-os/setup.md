@@ -46,6 +46,24 @@ Se a env var `LIFE_OS_NONINTERACTIVE` estiver setada (`[ -n "$LIFE_OS_NONINTERAC
 
 Esse modo existe para o smoke test do maintainer (`scripts/smoke.sh`). No uso normal, `LIFE_OS_NONINTERACTIVE` não está setada.
 
+# MODO DRY-RUN (preview, não escreve nada)
+
+Cheque no início se `LIFE_OS_DRY_RUN` está setada (`[ -n "$LIFE_OS_DRY_RUN" ]`). Se estiver, rode o wizard inteiro em **modo preview**:
+
+- **Não escreva, crie, edite, copie, delete nem instale NADA.** Nenhum `cp`, `mkdir`, `touch`, `Write`, `Edit`, `rm`, `brew`/`apt`.
+- Para cada ação que **faria**, imprima uma linha prefixada com `[dry-run]` descrevendo a ação e o alvo. Exemplos:
+  - `[dry-run] copiaria examples/00-index/PROFILE.md → 00-index/PROFILE.md (destino ausente)`
+  - `[dry-run] perguntaria: "Qual seu nome?" → preencheria {{your_name}} em 00-index/PROFILE.md`
+  - `[dry-run] criaria 04-personal/calendar/work/ + .gitkeep (já existe → skip)`
+  - `[dry-run] proporia install: brew install ripgrep (ripgrep ausente)` / `ripgrep OK → nada a fazer`
+  - `[dry-run] criaria item de teste 01-inbox/braindump-setup-test-{data}.md`
+  - `[dry-run] marcaria onboarding_completed: true em 00-index/PROFILE.md`
+- **As leituras/detecções são permitidas** (rodar `uname`, `python3 --version`, `ls`, `grep`, audit) — elas não mutam estado e tornam o preview fiel ao estado real.
+- **Não faça `AskUserQuestion`** — em vez de perguntar, anote `[dry-run] perguntaria: "<pergunta>"` e siga com um valor-exemplo entre `<...>` só para ilustrar o fluxo (nunca grava).
+- Ao final, imprima um resumo: `🔍 Dry-run completo — N ações seriam executadas, 0 escritas feitas. Rode /life-os:setup sem LIFE_OS_DRY_RUN para aplicar.`
+
+**Precedência:** se `LIFE_OS_DRY_RUN` e `LIFE_OS_NONINTERACTIVE` estiverem ambas setadas, **dry-run vence** (zero escritas). Em uso normal nenhuma das duas está setada.
+
 ---
 
 # ETAPA 1/10 — Boas-vindas + detecção de plataforma
@@ -336,4 +354,5 @@ Rodar o wizard 2x seguidas no mesmo repo **não** duplica arquivos, **não** re-
 - **Edit, não Write**, ao tocar arquivos existentes (preserva conteúdo).
 - **Windows nativo → rejeitar** e recomendar WSL2 (Etapa 1.1).
 - Respeite `LIFE_OS_NONINTERACTIVE` (modo smoke do maintainer).
+- Respeite `LIFE_OS_DRY_RUN` — **zero escritas**, só imprime `[dry-run] ...` por ação. Tem precedência sobre `LIFE_OS_NONINTERACTIVE`.
 - Sem dados pessoais hardcoded, sem paths absolutos — tudo relativo a `{root}`.
