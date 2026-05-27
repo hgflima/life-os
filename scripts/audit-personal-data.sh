@@ -33,6 +33,16 @@ ABSPATH='/Users/henriquelima'
 EMAIL='[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}'
 OAUTH='(access_token|refresh_token|client_secret|id_token)'
 
+# Allowlist de identidade do projeto. O handle do GitHub (hgflima) casa o padrão
+# nominal, mas aparece legitimamente na URL canônica do repo OSS
+# (github.com/hgflima/life-os — usada em README/CONTRIBUTING/CHANGELOG) e no
+# copyright do LICENSE. Não é vazamento: é o nome/owner do próprio projeto.
+# A allowlist é removida da linha ANTES do match; qualquer OUTRA ref nominal na
+# mesma linha (Henrique, Liber, RV, Quito, ou um hgflima fora desses contextos)
+# continua disparando o gate. SPEC §1.2 exclui "arquivos que mencionam o nome
+# do projeto" — esta é a implementação exata dessa exceção.
+NOMINAL_ALLOW='github\.com/hgflima|hgflima/life-os|Copyright \(c\) [0-9]{4,} hgflima'
+
 PLUGIN_DATA_GLOB=':(glob).obsidian/plugins/*/data.json'
 
 # Este próprio arquivo contém os padrões literais (regex + comentários), então
@@ -56,8 +66,8 @@ VENDOR_BUNDLE_EXCLUDE=(
 # Imprime, para cada match, uma linha "FILE:LINE: LABEL matched: <snippet>".
 # Robusto a filenames com espaço (null-delimited) e a lista vazia (não trava).
 scan() {
-  local case_mode="$1" pattern="$2" label="$3"
-  shift 3
+  local case_mode="$1" pattern="$2" label="$3" allow="$4"
+  shift 4
 
   local specs=()
   if [ "$#" -gt 0 ]; then
@@ -79,6 +89,23 @@ scan() {
   raw="$(grep $gopts -- "$pattern" "${files[@]}" 2>/dev/null || true)"
   [ -z "$raw" ] && return 0
 
+  # Filtra falsos positivos da allowlist: remove os trechos permitidos da linha
+  # e só a mantém se o padrão ainda casar no que sobrou. Assim a identidade do
+  # projeto passa, mas uma ref nominal extra na mesma linha continua barrada.
+  if [ -n "$allow" ]; then
+    local filtered="" l c stripped
+    while IFS= read -r l; do
+      [ -z "$l" ] && continue
+      c="${l#*:}"; c="${c#*:}"   # descarta FILE: e LINE:, sobra o conteúdo
+      stripped="$(printf '%s' "$c" | sed -E "s#${allow}##g")"
+      if printf '%s' "$stripped" | grep -q $gopts -- "$pattern"; then
+        filtered="${filtered}${l}"$'\n'
+      fi
+    done <<< "$raw"
+    raw="$(printf '%s' "$filtered" | sed '/^[[:space:]]*$/d')"
+    [ -z "$raw" ] && return 0
+  fi
+
   printf '%s\n' "$raw" | while IFS= read -r line; do
     [ -z "$line" ] && continue
     local file rest lineno content snippet
@@ -99,12 +126,13 @@ violations=""
 add() { violations="${violations}$1"$'\n'; }
 
 # Scan global — todos os arquivos versionados, menos bundles vendados.
-add "$(scan cs "$NOMINAL" "nominal-ref" . "${VENDOR_BUNDLE_EXCLUDE[@]}")"
-add "$(scan cs "$ABSPATH" "absolute-path" . "${VENDOR_BUNDLE_EXCLUDE[@]}")"
+# O scan nominal recebe a allowlist de identidade do projeto; os demais, "".
+add "$(scan cs "$NOMINAL" "nominal-ref" "$NOMINAL_ALLOW" . "${VENDOR_BUNDLE_EXCLUDE[@]}")"
+add "$(scan cs "$ABSPATH" "absolute-path" "" . "${VENDOR_BUNDLE_EXCLUDE[@]}")"
 
 # Scan restrito — apenas data.json de plugins do Obsidian.
-add "$(scan ci "$EMAIL" "plugin-email" "$PLUGIN_DATA_GLOB")"
-add "$(scan ci "$OAUTH" "plugin-oauth" "$PLUGIN_DATA_GLOB")"
+add "$(scan ci "$EMAIL" "plugin-email" "" "$PLUGIN_DATA_GLOB")"
+add "$(scan ci "$OAUTH" "plugin-oauth" "" "$PLUGIN_DATA_GLOB")"
 
 # Remove linhas em branco (acumuladas pelos separadores) antes de decidir.
 violations="$(printf '%s' "$violations" | sed '/^[[:space:]]*$/d')"
